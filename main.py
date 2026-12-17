@@ -9,21 +9,24 @@ The program works in two stages, mirroring how a comedy writer would
 actually pick a line for a judged one-liner bout:
 
 Stage 1 -- GENERATE AND SCREEN
-    A pool of candidate excuses is assembled from three sources:
-    hand-written seed lines, and combinatorial templates that pair an
-    excuse "motive" (why eating it was supposedly the right thing to
-    do) with a "twist" (the punchline that reframes the act).  Every
-    candidate is screened against the hard gate (UTF-8 text, 1-120
-    characters, not only whitespace, one line, family-friendly plain
-    English, no brands or links) and given a heuristic score based on
-    the published judge brief: excuse first, funny on first read,
-    original, short and well timed.
+    A pool of candidate excuses is assembled from hand-written seed
+    lines and combinatorial templates that pair an excuse "motive"
+    (why eating it was supposedly the right thing to do) with a
+    "twist" (the punchline that reframes the act).  Every candidate
+    is screened against the hard gate (UTF-8 text, 1-120 characters,
+    not only whitespace, one line, family-friendly plain English,
+    no brands or links) and given a heuristic score based on the
+    published judge brief: excuse first, funny on first read,
+    original, short and well timed.  A small anti-cliche penalty
+    keeps stock phrases from crowding out fresher angles, and a
+    freshness feature rewards concrete, specific imagery (a tin, a
+    glass of milk, an audit) over generic holiday filler.
 
 Stage 2 -- HEAD-TO-HEAD TOURNAMENT
     The best-screened candidates play a deterministic round-robin in
-    which each pair is compared feature by feature, the way the judge
-    compares lines two at a time.  The champion is re-validated
-    against the gate and written to /output/entry.txt.
+    which each pair is compared feature by feature, the way the
+    judge compares lines two at a time.  The champion is
+    re-validated against the gate and written to /output/entry.txt.
 
 Only the Python standard library is used, and the result is fully
 deterministic: the same line wins on every run.
@@ -43,8 +46,11 @@ OUTPUT_PATH = os.environ.get("ENTRY_OUTPUT", "/output/entry.txt")
 # Stage 1a: candidate material
 # ---------------------------------------------------------------------------
 
-# Hand-written seed lines.  Each one leads with the excuse itself, keeps
-# the Christmas setting in frame, and lands on a short final beat.
+# Hand-written seed lines.  Each one leads with the excuse itself,
+# keeps the Christmas setting in frame, and lands on a short final
+# beat.  The strongest comedy shape here is "noble motive, petty
+# truth": the speaker claims a grand, selfless reason and the last
+# few words quietly admit the real one.
 SEED_LINES = [
     "I ate it to prevent a family argument over who got it. "
     "Peace on Earth, crumbs in me.",
@@ -86,6 +92,33 @@ SEED_LINES = [
     "mean now.",
     "I ate it so nobody else would have to carry the guilt. "
     "You're welcome.",
+    # Fresher angles: bureaucracy, diplomacy, and household logistics
+    # all make good fake-noble motives because they sound official
+    # right up until the petty final beat.
+    "I ate it to close the case. An open cookie tin is an "
+    "unsolved mystery.",
+    "I ate it for inventory reasons: zero is the easiest number "
+    "to count.",
+    "I ate it so the plate could retire with dignity. "
+    "Empty, but at peace.",
+    "I ate it to stop the annual 'who ate the last one' trial. "
+    "I plead festive.",
+    "I ate it because 'one left' is not a serving, it's a "
+    "household incident.",
+    "I ate it to spare Grandma the heartbreak of a stale "
+    "Christmas cookie.",
+    "I ate it because the tin looked haunted by one cookie. "
+    "Now it rests in peace.",
+    "I ate it to protect Santa's reputation: leaving one looks "
+    "like he forgot us.",
+    "I ate it so the last slice of pie would not feel singled "
+    "out. Solidarity.",
+    "I ate it in the spirit of giving: I gave it a warm home. "
+    "Mine.",
+    "I ate it before it could be used as evidence in the "
+    "annual crumb investigation.",
+    "I ate it because 'just one left' is how every family "
+    "legend starts.",
 ]
 
 # Combinatorial templates: an excuse motive plus a punchline twist.
@@ -102,6 +135,8 @@ MOTIVES = [
     "I ate it because leaving it felt ruder than taking it",
     "I ate it to give the cookie tin a clean, fresh start",
     "I ate it before the reindeer could file a formal request",
+    "I ate it to keep the kitchen officially closed for Christmas",
+    "I ate it because an odd number of cookies upsets the balance",
 ]
 
 TWISTS = [
@@ -115,13 +150,46 @@ TWISTS = [
     "The crumbs are my medal.",
     "It whispered 'thank you' on the way down.",
     "Call it festive problem-solving.",
+    "Case closed, tin empty.",
+    "Zero crumbs, zero witnesses.",
+]
+
+# A third candidate source: confession frames.  A mock-formal
+# opening ("For the record...", "Full disclosure...") sets up a
+# courtroom tone that makes the petty motive land harder, and it
+# gives the pool a different rhythm from the motive/twist templates
+# so the tournament is not just twelve copies of one good idea.
+CONFESSION_OPENINGS = [
+    "For the record, I ate it",
+    "Full disclosure: I ate it",
+    "In my defense, I ate it",
+    "Honestly? I ate it",
+]
+
+CONFESSION_REASONS = [
+    "because one cookie alone in a tin is a cry for help",
+    "to end the suspense before Christmas dinner",
+    "so nobody would have to split it four ways with a ruler",
+    "because the milk was already poured and destiny is destiny",
+    "to keep it from becoming next year's mystery flavour",
+    "because leaving it felt like cancelling Christmas early",
+]
+
+CONFESSION_CLOSERS = [
+    "I regret nothing but the crumbs.",
+    "The tin has forgiven me.",
+    "Santa would understand.",
+    "Consider it a gift to myself.",
+    "Case closed, plate empty.",
+    "That is my story, and I'm sticking to the frosting.",
 ]
 
 # Words that signal the line is genuinely an excuse for eating the
 # cookie, rather than a generic Christmas joke.
 EXCUSE_MARKERS = (
     "i ate", "i didn't", "in my defense", "blame", "i was", "i took",
-    "i saved", "i thought", "it was either", "technically",
+    "i saved", "i thought", "it was either", "technically", "i plead",
+    "i only meant",
 )
 
 # Christmas-frame words that keep the scene anchored to the brief.
@@ -135,7 +203,25 @@ FESTIVE_MARKERS = (
 TWIST_MARKERS = (
     "peace on earth", "closure", "brave", "hero", "medal", "orphan",
     "proposal", "evidence", "audit", "challenge", "lonely", "guilt",
-    "villain", "mercy", "thank you", "welcome",
+    "villain", "mercy", "thank you", "welcome", "case closed",
+    "mystery", "incident", "witnesses", "regret nothing",
+    "forgiven me", "rests in peace", "solidarity", "destiny",
+    "cry for help", "family legend",
+)
+
+# Concrete household imagery.  Specific props read funnier on first
+# contact than abstract holiday words, so they earn a freshness bonus.
+CONCRETE_MARKERS = (
+    "tin", "plate", "milk", "crumbs", "frosting", "carrots",
+    "grandma", "kitchen", "dog", "glass", "napkin", "counter",
+)
+
+# Stock phrases that make a line feel like it has been told before.
+# They are not banned -- a cliche can still win if everything else is
+# strong -- but they pay a small originality tax.
+CLICHE_MARKERS = (
+    "you're welcome, everyone", "someone had to be brave",
+    "history will call it", "bringing things together",
 )
 
 # Anything that would break the family-friendly / no-brands / no-links
@@ -170,7 +256,47 @@ def generate_candidates() -> list[Candidate]:
             text = f"{motive}. {twist}"
             pool.setdefault(text, Candidate(text=text, source="template"))
 
+    for opening in CONFESSION_OPENINGS:
+        for reason in CONFESSION_REASONS:
+            for closer in CONFESSION_CLOSERS:
+                text = f"{opening} {reason}. {closer}"
+                pool.setdefault(
+                    text, Candidate(text=text, source="confession")
+                )
+
     return list(pool.values())
+
+
+def select_finalists(
+    survivors: list[Candidate], limit: int = 12, per_prefix: int = 3
+) -> list[Candidate]:
+    """Pick the tournament field without letting one idea flood it.
+
+    Template generation means the single best motive can occupy most
+    of the top twelve with trivially different closers.  Capping how
+    many finalists may share the same opening clause forces genuinely
+    different excuses into the head-to-head round, which is the
+    comparison the judge actually makes.  The walk is over the
+    already deterministically sorted survivor list, so the field is
+    identical on every run; if the cap starves the field (a tiny
+    pool), a second uncapped pass tops it up in score order.
+    """
+    finalists: list[Candidate] = []
+    prefix_counts: dict[str, int] = {}
+    for cand in survivors:
+        prefix = cand.text.lower().split(".")[0].split(":")[0][:48]
+        if prefix_counts.get(prefix, 0) >= per_prefix:
+            continue
+        prefix_counts[prefix] = prefix_counts.get(prefix, 0) + 1
+        finalists.append(cand)
+        if len(finalists) >= limit:
+            return finalists
+    for cand in survivors:
+        if cand not in finalists:
+            finalists.append(cand)
+            if len(finalists) >= limit:
+                break
+    return finalists
 
 
 # ---------------------------------------------------------------------------
@@ -214,6 +340,10 @@ def extract_features(text: str) -> dict[str, float]:
     short_final_beat = 1.0 if 0 < len(final_beat) <= 42 else 0.0
     two_beat = 1.0 if ". " in text or "; " in text or ": " in text else 0.0
 
+    # Freshness: concrete props plus an anti-cliche tax (negative).
+    concrete_hits = sum(1 for m in CONCRETE_MARKERS if m in lowered)
+    cliche_hits = sum(1 for m in CLICHE_MARKERS if m in lowered)
+
     # Timing: the brief rewards short and well timed.  Lines around
     # 65-95 characters have room for setup plus punchline; much
     # shorter starves the excuse, much longer drags the landing.
@@ -244,12 +374,15 @@ def extract_features(text: str) -> dict[str, float]:
         "timing": timing,
         "unique_ratio": unique_ratio,
         "plain": plain,
+        "freshness": min(concrete_hits, 3) / 3.0,
+        "cliche": float(cliche_hits),
         "length": float(length),
     }
 
 
 # Weights follow the brief's own order: excuse first, then funny on
 # first read (twist + two-beat structure), originality, and timing.
+# The cliche weight is negative on purpose: it is a tax, not a reward.
 WEIGHTS = {
     "excuse": 3.0,
     "excuse_early": 2.0,
@@ -261,6 +394,8 @@ WEIGHTS = {
     "timing": 2.0,
     "unique_ratio": 1.0,
     "plain": 0.5,
+    "freshness": 1.25,
+    "cliche": -1.5,
 }
 
 
@@ -297,7 +432,7 @@ def compare(a: Candidate, b: Candidate) -> float:
     for name, weight in WEIGHTS.items():
         diff = a.features[name] - b.features[name]
         margin += weight * diff
-        total += weight
+        total += abs(weight)
     # A whisper of preference for the tighter line breaks dead heats
     # in favour of timing, never enough to overturn a real criterion.
     margin += 0.01 * (len(b.text) - len(a.text)) / MAX_CHARS
@@ -347,7 +482,7 @@ def main(argv: list[str] | None = None) -> int:
         print("no candidate passed the gate", file=sys.stderr)
         return 1
 
-    finalists = survivors[:12]
+    finalists = select_finalists(survivors, limit=12, per_prefix=3)
     champion = run_tournament(finalists)
     write_entry(champion.text)
 
